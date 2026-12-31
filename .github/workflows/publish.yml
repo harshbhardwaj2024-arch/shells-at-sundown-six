@@ -1,4 +1,4 @@
-name: Publish the six-level campaign
+name: Publish the campaign and Jack boss battle
 
 on:
   workflow_dispatch:
@@ -23,6 +23,17 @@ jobs:
           unzip -q SixLevels-WebGL.zip -d site
           test -f site/index.html
           test "$(find site/StreamingAssets/route -name '*.bundle' -type f | wc -l)" -eq 5
+      - name: Fetch and verify the standalone Pine Forest boss fight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download jack-grip-v1 --repo "$GITHUB_REPOSITORY" --pattern Jack-Grip-WebGL.zip
+          echo '3c1b51724bdcef4d0c966610a3542afdcfc7929dbfd52d0aaf9376aeec866d2c  Jack-Grip-WebGL.zip' | sha256sum --check
+          test ! -e site/jack
+          unzip -q Jack-Grip-WebGL.zip -d site/jack
+          test -f site/jack/index.html
+          test -f site/jack/Build/SwordFight.wasm
+          test -f site/jack/Build/SwordFight.data
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
@@ -38,4 +49,3 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: publish
-
