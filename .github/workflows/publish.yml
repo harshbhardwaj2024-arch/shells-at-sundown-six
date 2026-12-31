@@ -1,4 +1,4 @@
-name: Publish the campaign and Jack boss battle
+name: Publish the campaign, Jack boss battle and Level 7
 
 on:
   workflow_dispatch:
@@ -34,6 +34,19 @@ jobs:
           test -f site/jack/index.html
           test -f site/jack/Build/SwordFight.wasm
           test -f site/jack/Build/SwordFight.data
+      - name: Fetch and verify Dead Man's Crossing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download dead-mans-crossing-v1 --repo "$GITHUB_REPOSITORY" --pattern DeadMansCrossing-WebGL.zip
+          echo 'a6a01899a036320b970a69dc078b76595367151101de560204227872aa1d01bf  DeadMansCrossing-WebGL.zip' | sha256sum --check
+          test ! -e site/level7
+          unzip -q DeadMansCrossing-WebGL.zip -d site/level7
+          test -f site/level7/index.html
+          test -f site/level7/Build/WebGL.loader.js
+          test -f site/level7/Build/WebGL.framework.js.unityweb
+          test -f site/level7/Build/WebGL.wasm.unityweb
+          test -f site/level7/Build/WebGL.data.unityweb
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
