@@ -1,0 +1,41 @@
+name: Publish the six-level campaign
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify the playtest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download campaign-six-v1 --repo "$GITHUB_REPOSITORY" --pattern SixLevels-WebGL.zip
+          echo '7712f4390e4b9d45569943fa8deb1e467ad03676b6213d7de26a493bfcc6da28  SixLevels-WebGL.zip' | sha256sum --check
+          unzip -q SixLevels-WebGL.zip -d site
+          test -f site/index.html
+          test "$(find site/StreamingAssets/route -name '*.bundle' -type f | wc -l)" -eq 5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
+
